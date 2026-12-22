@@ -133,6 +133,16 @@ class TestAccountService(TestCase):
         data = response.get_json()
         self.assertEqual(data["id"], account.id)
         self.assertEqual(data["name"], account.name)
+        
+    def test_get_account_list(self):
+        """It should Get a list of Accounts"""
+        self._create_accounts(5)
+
+        response = self.client.get(BASE_URL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        data = response.get_json()
+        self.assertEqual(len(data), 5)        
 
     def test_get_account_not_found(self):
         """It should return 404 when an Account does not exist"""

@@ -1,3 +1,4 @@
+
 """
 Account API Service Test Suite
 
@@ -24,8 +25,9 @@ HTTPS_ENVIRON = {'wsgi.url_scheme': 'https'}
 
 ######################################################################
 #  T E S T   C A S E S
-
 ######################################################################
+
+
 class TestAccountService(TestCase):
     """Account Service Tests"""
 
@@ -46,7 +48,7 @@ class TestAccountService(TestCase):
         """It should return a CORS header"""
         response = self.client.get('/', environ_overrides=HTTPS_ENVIRON)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')    
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')
 
     @classmethod
     def setUpClass(cls):
@@ -64,9 +66,8 @@ class TestAccountService(TestCase):
 
     def setUp(self):
         """Runs before each test"""
-        db.session.query(Account).delete()  # clean up the last tests
+        db.session.query(Account).delete()
         db.session.commit()
-
         self.client = app.test_client()
 
     def tearDown(self):
@@ -119,11 +120,9 @@ class TestAccountService(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        # Make sure location header is set
         location = response.headers.get("Location", None)
         self.assertIsNotNone(location)
 
-        # Check the data is correct
         new_account = response.get_json()
         self.assertEqual(new_account["name"], account.name)
         self.assertEqual(new_account["email"], account.email)
@@ -156,21 +155,19 @@ class TestAccountService(TestCase):
         data = response.get_json()
         self.assertEqual(data["id"], account.id)
         self.assertEqual(data["name"], account.name)
-        
+
     def test_get_account_list(self):
         """It should Get a list of Accounts"""
         self._create_accounts(5)
-
         response = self.client.get(BASE_URL)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         data = response.get_json()
-        self.assertEqual(len(data), 5)        
+        self.assertEqual(len(data), 5)
 
     def test_update_account(self):
         """It should Update an existing Account"""
         test_account = AccountFactory()
-
         response = self.client.post(
             BASE_URL,
             json=test_account.serialize(),
@@ -194,9 +191,7 @@ class TestAccountService(TestCase):
     def test_delete_account(self):
         """It should Delete an Account"""
         account = self._create_accounts(1)[0]
-
         response = self.client.delete(f"{BASE_URL}/{account.id}")
-
         self.assertEqual(
             response.status_code,
             status.HTTP_204_NO_CONTENT
@@ -205,5 +200,4 @@ class TestAccountService(TestCase):
     def test_get_account_not_found(self):
         """It should return 404 when an Account does not exist"""
         response = self.client.get(f"{BASE_URL}/0")
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)    
-
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
